@@ -9,7 +9,7 @@ Finding-type specialist CNNs (four backbones, masses or calcifications, three tr
 ## Check the reported results (CPU, about 5 minutes, no images or GPU needed)
 
 ```bash
-git clone https://github.com/<user>/mammography-attribution-reliability.git
+git clone https://github.com/Adedoyingit/mammography-attribution-reliability.git
 cd mammography-attribution-reliability
 python -m venv .venv
 source .venv/bin/activate              # Windows: .venv\Scripts\activate
