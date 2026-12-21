@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the article."
+title: "mammo-attribution: a validation framework for attribution-based comparisons of CNNs, applied to mammography"
+version: 2.0.0
+license: MIT
+type: software
+authors:
+  - family-names: Oyekanmi
+    given-names: Adedoyin E.
+    affiliation: University of Johannesburg
+  - family-names: Sun
+    given-names: Yanxia
+    affiliation: University of Johannesburg
+  - family-names: Wang
+    given-names: Zenghui
+    affiliation: University of South Africa
+preferred-citation:
+  type: article
+  title: "A validation framework for attribution-based comparisons of CNNs, with application to mammography"
+  authors:
+    - family-names: Oyekanmi
+      given-names: Adedoyin E.
+    - family-names: Sun
+      given-names: Yanxia
+    - family-names: Wang
+      given-names: Zenghui
+  status: submitted
+  year: 2026

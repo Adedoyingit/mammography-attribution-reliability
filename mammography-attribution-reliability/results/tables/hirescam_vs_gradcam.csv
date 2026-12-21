@@ -1,0 +1,6 @@
+metric,maps_compared,max_abs_difference
+entropy,5643,2.98060936519684e-06
+pointing_hit,5643,0.0
+lift,5643,6.273665831280084e-07
+deletion_auc,5643,0.0
+insertion_auc,5643,0.0

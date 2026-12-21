@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mammo-attribution"
+version = "2.0.0"
+description = "A validation framework for attribution-based comparisons of CNNs, applied to mammography"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+dependencies = ["numpy", "pandas", "scipy", "statsmodels", "matplotlib", "opencv-python-headless", "scikit-learn"]
+
+[project.optional-dependencies]
+gpu = ["torch==2.11.0", "torchvision", "timm==1.0.29", "albumentations==2.0.8", "pydicom", "xlrd"]
+test = ["pytest", "grad-cam==1.5.7"]
+
+[tool.setuptools.packages.find]
+where = ["src"]

@@ -1,0 +1,13 @@
+method,backbone,finding,share_central
+gradcam,densenet121,Calcification,0.06004618937644342
+gradcam,densenet121,Mass,0.03222748815165877
+gradcam,efficientnet_b0,Calcification,0.060324825986078884
+gradcam,efficientnet_b0,Mass,0.07428571428571429
+gradcam,resnet50,Calcification,0.04367816091954023
+gradcam,resnet50,Mass,0.03125
+layercam,densenet121,Calcification,0.2850574712643678
+layercam,densenet121,Mass,0.11837121212121213
+layercam,efficientnet_b0,Calcification,0.18160919540229886
+layercam,efficientnet_b0,Mass,0.15151515151515152
+layercam,resnet50,Calcification,0.22758620689655173
+layercam,resnet50,Mass,0.17234848484848486
