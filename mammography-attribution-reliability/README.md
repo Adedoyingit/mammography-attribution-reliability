@@ -122,7 +122,12 @@ tests/
 
 ## Data
 
-CBIS-DDSM is available from The Cancer Imaging Archive (https://www.cancerimagingarchive.net/collection/cbis-ddsm/). INbreast is available from its authors on request. No images are included in this repository.
+## Data
+
+No images are included in this repository.
+
+- **CBIS-DDSM** is available from The Cancer Imaging Archive: https://www.cancerimagingarchive.net/collection/cbis-ddsm/. `results/data/cbis_roi_index.csv` lists the 2,667 lesions used, with an MD5 hash of each crop.
+- **INbreast** is available from its authors on request (Moreira et al., 2012). For this study we used the copy distributed on Kaggle: https://www.kaggle.com/datasets/ramanathansp20/inbreast-dataset. `results/data/inbreast_rois.csv` lists the 130 lesions used.
 
 ## Licence
 
