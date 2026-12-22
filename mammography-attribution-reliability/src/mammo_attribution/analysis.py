@@ -110,6 +110,46 @@ def summary_table(A, metrics, methods, dataset, backbones):
     return pd.DataFrame(rows)
 
 
+def symmetrise(cam):
+    """Average of a map and its horizontal, vertical and double flips: the symmetry that flip averaging imposes."""
+    return (cam + cam[:, ::-1] + cam[::-1, :] + cam[::-1, ::-1]) / 4
+
+
+def symmetrisation_check(maps, stability, backbones, seeds=(42, 123, 456)):
+    """How much of the gain in seed agreement from flip averaging comes from the symmetry it imposes alone.
+    For each test ROI, the single Grad-CAM maps of the three seeds are symmetrised after they are computed (no
+    flipped inputs) and their mean pairwise Spearman correlation is compared with that of the single maps and of
+    the true flip-averaged maps (input flipped, map computed and flipped back, four flips averaged).
+    `maps` = {"roi_path|backbone|seed": 2-D map}."""
+    from .validity import rank_r
+    info = (stability[(stability.dataset == "cbis") & (stability.method == "gradcam")]
+            .drop_duplicates(["roi_path", "backbone"]).set_index(["roi_path", "backbone"]).category)
+    grouped = {}
+    for key, cam in maps.items():
+        roi, b, seed = key.split("|")
+        if b in backbones:
+            grouped.setdefault((roi, b), {})[int(seed)] = np.asarray(cam, float)
+
+    def agree(d):
+        rs = [rank_r(d[i], d[j]) for i, j in itertools.combinations(seeds, 2) if d[i].std() > 0 and d[j].std() > 0]
+        return np.mean(rs) if rs else np.nan
+    rows = []
+    for (roi, b), d in grouped.items():
+        if len(d) < len(seeds) or (roi, b) not in info.index:
+            continue
+        rows.append({"backbone": b, "finding": info[(roi, b)], "single_r": agree(d),
+                     "map_symmetrised_r": agree({s: symmetrise(v) for s, v in d.items()})})
+    out = pd.DataFrame(rows).groupby(["backbone", "finding"])[["single_r", "map_symmetrised_r"]].mean()
+    flip = (stability[(stability.dataset == "cbis") & (stability.method == "gradcam_flip")
+                      & stability.backbone.isin(backbones)]
+            .groupby(["backbone", "category"]).pairwise_r.mean().rename("flip_averaged_r"))
+    flip.index = flip.index.set_names(["backbone", "finding"])
+    out = out.join(flip).reset_index()
+    out["share_of_gain_from_symmetry"] = ((out.map_symmetrised_r - out.single_r)
+                                          / (out.flip_averaged_r - out.single_r))
+    return out
+
+
 def stability_table(stability, methods, dataset, backbones):
     """Agreement between independently trained models (mean over ROIs, patient-bootstrap intervals).
     single_model_r: mean pairwise Spearman correlation between the maps of the three seeds.
@@ -134,9 +174,10 @@ def stability_table(stability, methods, dataset, backbones):
     return pd.DataFrame(rows)
 
 
-def _lrt(D, full, reduced):
-    f1 = smf.mixedlm(full, D, groups=D.patient_id).fit(reml=False)
-    f0 = smf.mixedlm(reduced, D, groups=D.patient_id).fit(reml=False)
+def _lrt(D, full, reduced, roi_intercept=False):
+    kw = {"vc_formula": {"roi": "0 + C(roi_path)"}} if roi_intercept else {}
+    f1 = smf.mixedlm(full, D, groups=D.patient_id, **kw).fit(reml=False)
+    f0 = smf.mixedlm(reduced, D, groups=D.patient_id, **kw).fit(reml=False)
     stat = 2 * (f1.llf - f0.llf)
     if stat < 0:      # the larger model fitted worse than the nested one: the optimiser did not converge
         return f1, np.nan, np.nan
@@ -172,6 +213,20 @@ def entropy_models(A, methods, valid, dataset="cbis"):
             f = smf.mixedlm("entropy ~ calc + area_frac + correct", d, groups=d.patient_id).fit(reml=False)
             rows.append({"method": m, "adjusted_for": f"{b} only (lesion area + correctness)",
                          "finding_effect_bits": f.params["calc"], "p": f.pvalues["calc"]})
+    return pd.DataFrame(rows)
+
+
+def entropy_models_roi_intercept(A, methods, valid, dataset="cbis"):
+    """Sensitivity analysis: the finding effect of entropy_models with an additional random intercept for each ROI
+    within its patient, since every ROI enters once per backbone."""
+    rows = []
+    for m in methods:
+        D = A[(A.dataset == dataset) & (A.method == m) & A.backbone.isin(valid)].dropna(subset=["entropy", "area_frac"]).copy()
+        D["calc"] = (D.category == "Calcification").astype(int)
+        for name, cov in [("none", ""), ("lesion area", " + area_frac"),
+                          ("lesion area + correctness", " + area_frac + correct")]:
+            f1, _, p = _lrt(D, f"entropy ~ C(backbone) + calc{cov}", f"entropy ~ C(backbone){cov}", roi_intercept=True)
+            rows.append({"method": m, "adjusted_for": name, "finding_effect_bits": f1.params["calc"], "p": p})
     return pd.DataFrame(rows)
 
 

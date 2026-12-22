@@ -40,6 +40,8 @@ Every number in the paper's tables comes from a file in `results/tables`:
 | Section 3.2 (correctness) | `correctness_summary.csv` |
 | Section 2.2 (specialists' test AUC) | `specialist_test_auc.csv` |
 | Section 2.3 (HiResCAM = Grad-CAM) | `hirescam_vs_gradcam.csv` |
+| Section 3.4 (flip averaging vs symmetry alone) | `consensus_symmetrisation.csv` |
+| Section 2.2 / 3.2 (sensitivity: ROI random intercept) | `entropy_models_roi_intercept.csv` |
 
 Method names in the files: `gradcam`, `shapleycam`, `gradcampp` (Grad-CAM++), `kpcacam`, `layercam`; `_flip` = flip-averaged, `_seedcons` = consensus of the three seed models, `_fullcons` = three models × four flips. HiResCAM (`hirescam`) equals Grad-CAM for these backbones and is not reported separately.
 
@@ -119,8 +121,6 @@ tests/
 - **Lesion masks**: CBIS-DDSM masks are placed centred in each crop, because the crop offset is not recorded (`masks.py`); INbreast masks are the radiologists' outlines.
 - **Intervals** are 95% patient-bootstrap intervals (1,000 replicates, seed 2026).
 - **Checkpoint format**: attribute names in `models.py` define the state-dict keys and must not be changed.
-
-## Data
 
 ## Data
 

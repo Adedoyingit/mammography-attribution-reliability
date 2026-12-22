@@ -11,7 +11,7 @@ Writes CSV files to --out, named after the table they reproduce:
     tableS4_invariance_sensitivity.csv   Table S4  what the input-invariance test detects
     figS4_positional_baseline.csv        Fig. S4   pointing-game hit rate by distance of the map's peak from the centre
 and supporting tables for numbers given in the text (test AUCs, HiResCAM = Grad-CAM, validity, correctness,
-share of central peaks).
+share of central peaks, how much of the flip-averaging gain is symmetry alone).
 
 Example
 -------
@@ -80,6 +80,7 @@ def main():
     # Table 2: finding effect on entropy for every method and the two full-consensus maps
     mm = an.entropy_models(A, an.METHODS + ["gradcam_fullcons", "layercam_fullcons"], valid)
     tables["entropy_models_long"] = mm
+    tables["entropy_models_roi_intercept"] = an.entropy_models_roi_intercept(A, an.METHODS, valid)
     wide = []
     for m in an.METHODS + ["gradcam_fullcons", "layercam_fullcons"]:
         d = mm[mm.method == m].set_index("adjusted_for")
@@ -109,6 +110,9 @@ def main():
                                    "Deletion gain", "Pointing (chance)", "single_model_r"]].round(2)
     tables["methods_summary_cbis"] = summ
     tables["seed_stability_cbis"] = stab
+    raw_maps = dict(np.load(res / "attributions" / "gradcam_maps.npz"))
+    tables["consensus_symmetrisation"] = an.symmetrisation_check(
+        {k.replace("__", "/"): v for k, v in raw_maps.items()}, stability, valid)
 
     # Table 4 and Table S1: consensus attribution
     cons = an.summary_table(A, metrics, an.CONSENSUS, "cbis", valid)
