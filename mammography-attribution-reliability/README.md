@@ -2,7 +2,7 @@
 
 Code, attribution maps, per-lesion metrics and results for:
 
-> A. E. Oyekanmi, Y. Sun and Z. Wang. *A validation framework for attribution-based comparisons of CNNs, with application to mammography.* Submitted to Computerized Medical Imaging and Graphics (2026).
+> A. E. Oyekanmi, Y. Sun and Z. Wang. *A validation framework for attribution-based comparisons of CNNs, with application to mammography.* Submitted 2026.
 
 Finding-type specialist CNNs (four backbones, masses or calcifications, three training seeds) are explained on 497 CBIS-DDSM test regions of interest and, without retraining, on 130 INbreast lesions, with Grad-CAM, HiResCAM, Grad-CAM++, ShapleyCAM, KPCA-CAM and LayerCAM. The framework checks the maps for validity (cascading randomisation, input invariance, faithfulness against a random map), measures localisation relative to chance and to a positional baseline, compares finding types with mixed models adjusted for lesion size and prediction correctness, measures agreement between independently trained models, and builds consensus maps over models and test-time flips.
 
